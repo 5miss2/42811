@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dispatch.dispatch_number }} - 派车详情{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-clipboard-check"></i> 派车详情
+        </h4>
+        <div>
+            <a href="{{ url_for('dispatches.list') }}" class="btn btn-secondary me-2">
+                <i class="bi bi-arrow-left"></i> 返回列表
+            </a>
+            {% if dispatch.status == 'dispatched' %}
+            <a href="{{ url_for('dispatches.start', dispatch_id=dispatch.id) }}" class="btn btn-primary">
+                <i class="bi bi-play"></i> 开始任务
+            </a>
+            {% elif dispatch.status == 'in_progress' %}
+            <a href="{{ url_for('dispatches.complete', dispatch_id=dispatch.id) }}" class="btn btn-success">
+                <i class="bi bi-check"></i> 完成任务
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-info-circle"></i> 派车信息</span>
+                <span class="badge-status badge-{{ dispatch.status }}">
+                    {% if dispatch.status == 'dispatched' %}已派车
+                    {% elif dispatch.status == 'in_progress' %}进行中
+                    {% elif dispatch.status == 'completed' %}已完成
+                    {% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">派车单号</p>
+                        <p class="fw-medium mb-0">{{ dispatch.dispatch_number }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">申请单号</p>
+                        <p class="fw-medium mb-0">{{ dispatch.application.application_number }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">调度员</p>
+                        <p class="fw-medium mb-0">{{ dispatch.dispatcher.real_name }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">车牌号</p>
+                        <p class="fw-medium mb-0">{{ dispatch.vehicle.plate_number }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">驾驶员</p>
+                        <p class="fw-medium mb-0">{{ dispatch.driver_name or '-' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">驾驶员电话</p>
+                        <p class="fw-medium mb-0">{{ dispatch.driver_phone or '-' }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">出发里程</p>
+                        <p class="fw-medium mb-0">{{ "%.1f"|format(dispatch.departure_mileage) }} 公里</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">返回里程</p>
+                        <p class="fw-medium mb-0">{{ "%.1f"|format(dispatch.return_mileage) if dispatch.return_mileage else '-' }} 公里</p>
+                    </div>
+                    {% if dispatch.return_mileage and dispatch.departure_mileage %}
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">行驶里程</p>
+                        <p class="fw-medium mb-0 text-primary">{{ "%.1f"|format(dispatch.return_mileage - dispatch.departure_mileage) }} 公里</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">派车时间</p>
+                        <p class="fw-medium mb-0">{{ dispatch.dispatch_time.strftime('%Y-%m-%d %H:%M') if dispatch.dispatch_time else '-' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">开始时间</p>
+                        <p class="fw-medium mb-0">{{ dispatch.start_time.strftime('%Y-%m-%d %H:%M') if dispatch.start_time else '-' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">结束时间</p>
+                        <p class="fw-medium mb-0">{{ dispatch.end_time.strftime('%Y-%m-%d %H:%M') if dispatch.end_time else '-' }}</p>
+                    </div>
+                </div>
+                
+                {% if dispatch.remark %}
+                <div>
+                    <p class="text-muted mb-1">备注</p>
+                    <p class="fw-medium mb-0">{{ dispatch.remark }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-file-earmark-text"></i> 关联申请信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">用车事由</p>
+                        <p class="fw-medium mb-0">{{ dispatch.application.purpose }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">目的地</p>
+                        <p class="fw-medium mb-0">{{ dispatch.application.destination }}</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">申请人</p>
+                        <p class="fw-medium mb-0">{{ dispatch.application.applicant.real_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">乘车人数</p>
+                        <p class="fw-medium mb-0">{{ dispatch.application.passenger_count }} 人</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-car-front"></i> 车辆信息
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="bi bi-car-front-fill" style="font-size: 4rem; color: #6c757d;"></i>
+                    <h5 class="mt-2">{{ dispatch.vehicle.plate_number }}</h5>
+                    <p class="text-muted mb-0">{{ dispatch.vehicle.brand or '' }} {{ dispatch.vehicle.model or '' }}</p>
+                </div>
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td class="text-muted">车辆类型</td>
+                        <td>{{ dispatch.vehicle.vehicle_type }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">燃油类型</td>
+                        <td>{{ dispatch.vehicle.fuel_type or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">当前状态</td>
+                        <td>
+                            {% if dispatch.vehicle.status == 'available' %}
+                            <span class="badge-status badge-available">可用</span>
+                            {% elif dispatch.vehicle.status == 'in_use' %}
+                            <span class="badge-status badge-in-use">使用中</span>
+                            {% elif dispatch.vehicle.status == 'maintenance' %}
+                            <span class="badge-status badge-maintenance">维修中</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

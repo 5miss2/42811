@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}个人中心 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="mb-0">
+            <i class="bi bi-person-circle"></i> 个人中心
+        </h4>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="mb-4">
+                    <i class="bi bi-person-circle" style="font-size: 5rem; color: #6c757d;"></i>
+                </div>
+                <h5>{{ user.real_name }}</h5>
+                <p class="text-muted mb-2">{{ user.username }}</p>
+                <p>
+                    {% if user.role == 'admin' %}
+                    <span class="badge bg-danger">管理员</span>
+                    {% elif user.role == 'dispatcher' %}
+                    <span class="badge bg-primary">调度员</span>
+                    {% else %}
+                    <span class="badge bg-secondary">普通用户</span>
+                    {% endif %}
+                </p>
+                <div class="text-start text-muted small">
+                    <p class="mb-1"><i class="bi bi-building"></i> 部门：{{ user.department or '未设置' }}</p>
+                    <p class="mb-1"><i class="bi bi-telephone"></i> 电话：{{ user.phone or '未设置' }}</p>
+                    <p class="mb-0"><i class="bi bi-calendar3"></i> 注册时间：{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '未知' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pencil-square"></i> 修改个人信息
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="real_name" class="form-label">真实姓名</label>
+                            <input type="text" class="form-control" id="real_name" name="real_name" 
+                                   value="{{ user.real_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="department" class="form-label">部门</label>
+                            <input type="text" class="form-control" id="department" name="department" 
+                                   value="{{ user.department or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">联系电话</label>
+                            <input type="text" class="form-control" id="phone" name="phone" 
+                                   value="{{ user.phone or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">新密码 (留空不修改)</label>
+                            <input type="password" class="form-control" id="password" name="password">
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('main.index') }}" class="btn btn-secondary me-2">
+                            <i class="bi bi-x-lg"></i> 取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> 保存修改
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

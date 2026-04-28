@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="mb-0">
+            <i class="bi bi-person"></i> {{ title }}
+        </h4>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">用户名 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" name="username" 
+                                   value="{{ user.username if user else '' }}" {% if user %}readonly{% endif %} required>
+                            {% if user %}
+                            <small class="text-muted">用户名不可修改</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="real_name" class="form-label">真实姓名 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="real_name" name="real_name" 
+                                   value="{{ user.real_name if user else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="role" class="form-label">角色 <span class="text-danger">*</span></label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="user" {% if user and user.role == 'user' %}selected{% endif %}>普通用户</option>
+                                <option value="dispatcher" {% if user and user.role == 'dispatcher' %}selected{% endif %}>调度员</option>
+                                <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>管理员</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="department" class="form-label">部门</label>
+                            <input type="text" class="form-control" id="department" name="department" 
+                                   value="{{ user.department if user else '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">联系电话</label>
+                            <input type="text" class="form-control" id="phone" name="phone" 
+                                   value="{{ user.phone if user else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">密码 {% if not user %}<span class="text-danger">*</span>{% else %}(留空则不修改){% endif %}</label>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   {% if not user %}required{% endif %}>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('auth.users') }}" class="btn btn-secondary me-2">
+                            <i class="bi bi-x-lg"></i> 取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> 保存
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

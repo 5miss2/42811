@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{{ record.record_number }} - 维修保养详情{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-tools"></i> 维修保养详情
+        </h4>
+        <div>
+            <a href="{{ url_for('maintenance.list') }}" class="btn btn-secondary me-2">
+                <i class="bi bi-arrow-left"></i> 返回列表
+            </a>
+            {% if current_user.is_dispatcher() %}
+            <a href="{{ url_for('maintenance.edit', record_id=record.id) }}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> 编辑
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 维修保养信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">记录编号</p>
+                        <p class="fw-medium mb-0">{{ record.record_number }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">车牌号</p>
+                        <p class="fw-medium mb-0">{{ record.vehicle.plate_number }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">操作员</p>
+                        <p class="fw-medium mb-0">{{ record.operator.real_name if record.operator else '-' }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">维修类型</p>
+                        <p class="fw-medium mb-0">{{ record.maintenance_type }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">维修日期</p>
+                        <p class="fw-medium mb-0">{{ record.maintenance_date.strftime('%Y-%m-%d') if record.maintenance_date else '-' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">费用</p>
+                        <p class="fw-medium mb-0 text-primary">¥ {{ "%.2f"|format(record.cost) }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">当前里程</p>
+                        <p class="fw-medium mb-0">{{ "%.1f"|format(record.odometer) if record.odometer else '-' }} 公里</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">服务提供商</p>
+                        <p class="fw-medium mb-0">{{ record.service_provider or '-' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">状态</p>
+                        <span class="badge-status {% if record.status == 'completed' %}badge-completed{% elif record.status == 'in_progress' %}badge-in-use{% else %}badge-pending{% endif %}">
+                            {% if record.status == 'completed' %}已完成
+                            {% elif record.status == 'in_progress' %}进行中
+                            {% else %}待处理
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                {% if record.description %}
+                <div class="mb-3">
+                    <p class="text-muted mb-1">维修描述</p>
+                    <p class="fw-medium mb-0">{{ record.description }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">下次保养日期</p>
+                        <p class="fw-medium mb-0">{{ record.next_maintenance_date.strftime('%Y-%m-%d') if record.next_maintenance_date else '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">下次保养里程</p>
+                        <p class="fw-medium mb-0">{{ "%.1f"|format(record.next_maintenance_mileage) if record.next_maintenance_mileage else '-' }} 公里</p>
+                    </div>
+                </div>
+                
+                {% if record.remark %}
+                <div class="mt-3">
+                    <p class="text-muted mb-1">备注</p>
+                    <p class="fw-medium mb-0">{{ record.remark }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-car-front"></i> 车辆信息
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="bi bi-car-front-fill" style="font-size: 4rem; color: #6c757d;"></i>
+                    <h5 class="mt-2">{{ record.vehicle.plate_number }}</h5>
+                    <p class="text-muted mb-0">{{ record.vehicle.brand or '' }} {{ record.vehicle.model or '' }}</p>
+                </div>
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td class="text-muted">车辆类型</td>
+                        <td>{{ record.vehicle.vehicle_type }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">当前里程</td>
+                        <td>{{ "%.1f"|format(record.vehicle.current_mileage) }} 公里</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">当前状态</td>
+                        <td>
+                            {% if record.vehicle.status == 'available' %}
+                            <span class="badge-status badge-available">可用</span>
+                            {% elif record.vehicle.status == 'in_use' %}
+                            <span class="badge-status badge-in-use">使用中</span>
+                            {% elif record.vehicle.status == 'maintenance' %}
+                            <span class="badge-status badge-maintenance">维修中</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

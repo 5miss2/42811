@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}用车申请 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-file-earmark-text"></i> 用车申请
+        </h4>
+        <a href="{{ url_for('applications.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> 申请用车
+        </a>
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">申请状态</label>
+            <select class="form-select" name="status">
+                <option value="">全部</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>待审批</option>
+                <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>已批准</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>已驳回</option>
+                <option value="dispatched" {% if status_filter == 'dispatched' %}selected{% endif %}>已派车</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>已完成</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>已取消</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">搜索</label>
+            <input type="text" class="form-control" name="search" placeholder="申请单号、用车事由" value="{{ search }}">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> 查询
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if applications %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>申请单号</th>
+                        <th>申请人</th>
+                        <th>用车事由</th>
+                        <th>目的地</th>
+                        <th>出发时间</th>
+                        <th>返回时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td class="fw-medium">{{ app.application_number }}</td>
+                        <td>{{ app.applicant.real_name }}</td>
+                        <td>{{ app.purpose }}</td>
+                        <td>{{ app.destination }}</td>
+                        <td>{{ app.departure_time.strftime('%Y-%m-%d %H:%M') if app.departure_time else '-' }}</td>
+                        <td>{{ app.return_time.strftime('%Y-%m-%d %H:%M') if app.return_time else '-' }}</td>
+                        <td>
+                            <span class="badge-status badge-{{ app.status }}">
+                                {% if app.status == 'pending' %}待审批
+                                {% elif app.status == 'approved' %}已批准
+                                {% elif app.status == 'rejected' %}已驳回
+                                {% elif app.status == 'dispatched' %}已派车
+                                {% elif app.status == 'completed' %}已完成
+                                {% elif app.status == 'cancelled' %}已取消
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('applications.detail', application_id=app.id) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> 详情
+                                </a>
+                                {% if app.status in ['pending', 'rejected'] and (app.applicant_id == current_user.id or current_user.is_dispatcher()) %}
+                                <a href="{{ url_for('applications.edit', application_id=app.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> 编辑
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-5 mb-0">暂无申请记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

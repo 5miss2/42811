@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}维修保养 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-tools"></i> 维修保养
+        </h4>
+        <div>
+            {% if current_user.is_dispatcher() %}
+            <a href="{{ url_for('maintenance.create') }}" class="btn btn-primary me-2">
+                <i class="bi bi-plus-lg"></i> 添加记录
+            </a>
+            {% endif %}
+            <a href="{{ url_for('maintenance.reminders') }}" class="btn btn-outline-warning">
+                <i class="bi bi-bell"></i> 保养提醒
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">车辆</label>
+            <select class="form-select" name="vehicle_id">
+                <option value="">全部车辆</option>
+                {% for vehicle in vehicles %}
+                <option value="{{ vehicle.id }}" {% if vehicle_filter == vehicle.id %}selected{% endif %}>
+                    {{ vehicle.plate_number }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">维修类型</label>
+            <select class="form-select" name="maintenance_type">
+                <option value="">全部类型</option>
+                {% for mt in maintenance_types %}
+                <option value="{{ mt }}" {% if maintenance_type_filter == mt %}selected{% endif %}>{{ mt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">开始日期</label>
+            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">结束日期</label>
+            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+        </div>
+    </form>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row text-center">
+            <div class="col-md-4 border-end">
+                <p class="text-muted mb-1">维修保养总费用</p>
+                <h4 class="text-primary mb-0">¥ {{ "%.2f"|format(total_cost) }}</h4>
+            </div>
+            <div class="col-md-4">
+                <p class="text-muted mb-1">记录条数</p>
+                <h4 class="text-success mb-0">{{ records|length }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>记录编号</th>
+                        <th>车牌号</th>
+                        <th>维修类型</th>
+                        <th>维修日期</th>
+                        <th>里程</th>
+                        <th>费用</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td class="fw-medium">{{ record.record_number }}</td>
+                        <td>{{ record.vehicle.plate_number }}</td>
+                        <td>{{ record.maintenance_type }}</td>
+                        <td>{{ record.maintenance_date.strftime('%Y-%m-%d') if record.maintenance_date else '-' }}</td>
+                        <td>{{ "%.1f"|format(record.odometer) if record.odometer else '-' }} 公里</td>
+                        <td class="fw-medium text-primary">¥ {{ "%.2f"|format(record.cost) }}</td>
+                        <td>
+                            {% if record.status == 'completed' %}
+                            <span class="badge-status badge-completed">已完成</span>
+                            {% elif record.status == 'in_progress' %}
+                            <span class="badge-status badge-in-use">进行中</span>
+                            {% elif record.status == 'pending' %}
+                            <span class="badge-status badge-pending">待处理</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('maintenance.detail', record_id=record.id) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> 详情
+                                </a>
+                                {% if current_user.is_dispatcher() %}
+                                <a href="{{ url_for('maintenance.edit', record_id=record.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> 编辑
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-5 mb-0">暂无维修保养记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

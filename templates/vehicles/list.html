@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}车辆档案 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-car-front-fill"></i> 车辆档案
+        </h4>
+        {% if current_user.is_dispatcher() %}
+        <a href="{{ url_for('vehicles.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> 添加车辆
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">车辆状态</label>
+            <select class="form-select" name="status">
+                <option value="">全部</option>
+                <option value="available" {% if status_filter == 'available' %}selected{% endif %}>可用</option>
+                <option value="in_use" {% if status_filter == 'in_use' %}selected{% endif %}>使用中</option>
+                <option value="maintenance" {% if status_filter == 'maintenance' %}selected{% endif %}>维修中</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">车辆类型</label>
+            <select class="form-select" name="vehicle_type">
+                <option value="">全部</option>
+                {% for vt in vehicle_types %}
+                <option value="{{ vt }}" {% if vehicle_type_filter == vt %}selected{% endif %}>{{ vt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">搜索</label>
+            <input type="text" class="form-control" name="search" placeholder="车牌号、品牌、车型" value="{{ search }}">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> 查询
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if vehicles %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>车牌号</th>
+                        <th>车辆类型</th>
+                        <th>品牌型号</th>
+                        <th>颜色</th>
+                        <th>当前里程</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehicle in vehicles %}
+                    <tr>
+                        <td class="fw-medium">{{ vehicle.plate_number }}</td>
+                        <td>{{ vehicle.vehicle_type }}</td>
+                        <td>{{ vehicle.brand or '-' }} {{ vehicle.model or '' }}</td>
+                        <td>{{ vehicle.color or '-' }}</td>
+                        <td>{{ "%.1f"|format(vehicle.current_mileage) }} 公里</td>
+                        <td>
+                            {% if vehicle.status == 'available' %}
+                            <span class="badge-status badge-available">可用</span>
+                            {% elif vehicle.status == 'in_use' %}
+                            <span class="badge-status badge-in-use">使用中</span>
+                            {% elif vehicle.status == 'maintenance' %}
+                            <span class="badge-status badge-maintenance">维修中</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('vehicles.detail', vehicle_id=vehicle.id) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> 详情
+                                </a>
+                                {% if current_user.is_dispatcher() %}
+                                <a href="{{ url_for('vehicles.edit', vehicle_id=vehicle.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> 编辑
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-5 mb-0">暂无车辆数据</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

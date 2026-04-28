@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}调度派车 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="mb-0">
+            <i class="bi bi-clipboard-check"></i> 调度派车
+        </h4>
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">派车状态</label>
+            <select class="form-select" name="status">
+                <option value="">全部</option>
+                <option value="dispatched" {% if status_filter == 'dispatched' %}selected{% endif %}>已派车</option>
+                <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>进行中</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>已完成</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">搜索</label>
+            <input type="text" class="form-control" name="search" placeholder="派车单号、驾驶员" value="{{ search }}">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> 查询
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if dispatches %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>派车单号</th>
+                        <th>申请单号</th>
+                        <th>车牌号</th>
+                        <th>驾驶员</th>
+                        <th>出发里程</th>
+                        <th>派车时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dispatch in dispatches %}
+                    <tr>
+                        <td class="fw-medium">{{ dispatch.dispatch_number }}</td>
+                        <td>{{ dispatch.application.application_number }}</td>
+                        <td>{{ dispatch.vehicle.plate_number }}</td>
+                        <td>{{ dispatch.driver_name or '-' }}</td>
+                        <td>{{ "%.1f"|format(dispatch.departure_mileage) }} 公里</td>
+                        <td>{{ dispatch.dispatch_time.strftime('%Y-%m-%d %H:%M') if dispatch.dispatch_time else '-' }}</td>
+                        <td>
+                            <span class="badge-status badge-{{ dispatch.status }}">
+                                {% if dispatch.status == 'dispatched' %}已派车
+                                {% elif dispatch.status == 'in_progress' %}进行中
+                                {% elif dispatch.status == 'completed' %}已完成
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('dispatches.detail', dispatch_id=dispatch.id) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> 详情
+                                </a>
+                                {% if dispatch.status == 'dispatched' %}
+                                <a href="{{ url_for('dispatches.start', dispatch_id=dispatch.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-play"></i> 开始
+                                </a>
+                                {% elif dispatch.status == 'in_progress' %}
+                                <a href="{{ url_for('dispatches.complete', dispatch_id=dispatch.id) }}" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-check"></i> 完成
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-5 mb-0">暂无派车记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vehicle.plate_number }} - 车辆详情{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-car-front-fill"></i> 车辆详情
+        </h4>
+        <div>
+            <a href="{{ url_for('vehicles.list') }}" class="btn btn-secondary me-2">
+                <i class="bi bi-arrow-left"></i> 返回列表
+            </a>
+            {% if current_user.is_dispatcher() %}
+            <a href="{{ url_for('vehicles.edit', vehicle_id=vehicle.id) }}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> 编辑
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 基本信息
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="bi bi-car-front-fill" style="font-size: 5rem; color: #6c757d;"></i>
+                    <h5 class="mt-2">{{ vehicle.plate_number }}</h5>
+                    <span class="badge-status badge-{{ vehicle.status }}">
+                        {% if vehicle.status == 'available' %}可用
+                        {% elif vehicle.status == 'in_use' %}使用中
+                        {% elif vehicle.status == 'maintenance' %}维修中
+                        {% endif %}
+                    </span>
+                </div>
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td class="text-muted">车辆类型</td>
+                        <td>{{ vehicle.vehicle_type }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">品牌型号</td>
+                        <td>{{ vehicle.brand or '-' }} {{ vehicle.model or '' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">颜色</td>
+                        <td>{{ vehicle.color or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">燃油类型</td>
+                        <td>{{ vehicle.fuel_type or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">发动机号</td>
+                        <td>{{ vehicle.engine_number or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">车架号</td>
+                        <td>{{ vehicle.chassis_number or '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-gear"></i> 运营信息
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless table-sm">
+                            <tr>
+                                <td class="text-muted">购买日期</td>
+                                <td>{{ vehicle.purchase_date.strftime('%Y-%m-%d') if vehicle.purchase_date else '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">购买价格</td>
+                                <td>¥ {{ "%.2f"|format(vehicle.purchase_price) if vehicle.purchase_price else '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">当前里程</td>
+                                <td>{{ "%.1f"|format(vehicle.current_mileage) }} 公里</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless table-sm">
+                            <tr>
+                                <td class="text-muted">保险到期</td>
+                                <td>
+                                    {{ vehicle.insurance_expiry.strftime('%Y-%m-%d') if vehicle.insurance_expiry else '-' }}
+                                    {% if vehicle.insurance_expiry and vehicle.insurance_expiry < now %}
+                                    <span class="text-danger ms-2">已过期</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">年检到期</td>
+                                <td>
+                                    {{ vehicle.inspection_expiry.strftime('%Y-%m-%d') if vehicle.inspection_expiry else '-' }}
+                                    {% if vehicle.inspection_expiry and vehicle.inspection_expiry < now %}
+                                    <span class="text-danger ms-2">已过期</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">备注</td>
+                                <td>{{ vehicle.remarks or '-' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if current_user.is_dispatcher() %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-lightning"></i> 快捷操作
+            </div>
+            <div class="card-body">
+                <div class="d-flex gap-2">
+                    {% if vehicle.status == 'available' %}
+                    <a href="{{ url_for('vehicles.change_status', vehicle_id=vehicle.id, status='in_use') }}" class="btn btn-primary">
+                        <i class="bi bi-play-circle"></i> 标记为使用中
+                    </a>
+                    <a href="{{ url_for('vehicles.change_status', vehicle_id=vehicle.id, status='maintenance') }}" class="btn btn-warning">
+                        <i class="bi bi-tools"></i> 标记为维修中
+                    </a>
+                    {% elif vehicle.status == 'in_use' or vehicle.status == 'maintenance' %}
+                    <a href="{{ url_for('vehicles.change_status', vehicle_id=vehicle.id, status='available') }}" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> 标记为可用
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
