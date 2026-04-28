@@ -4,7 +4,7 @@ from models import Dispatch, Application, Vehicle, DrivingRecord, User
 from app import db
 from auth import dispatcher_required
 from datetime import datetime, timedelta
-from sqlalchemy import func, and_, or_
+from sqlalchemy import func, and_, or_, case
 
 dispatches = Blueprint('dispatches', __name__)
 
@@ -237,7 +237,7 @@ def edit(dispatch_id):
         return redirect(url_for('dispatches.detail', dispatch_id=dispatch.id))
     
     available_vehicles = Vehicle.query.filter(
-        Vehicle.status == 'available' or Vehicle.id == dispatch.vehicle_id
+        or_(Vehicle.status == 'available', Vehicle.id == dispatch.vehicle_id)
     ).all()
     
     if request.method == 'POST':
@@ -398,8 +398,8 @@ def statistics():
         func.strftime('%Y-%m', Dispatch.dispatch_time).label('month'),
         func.count(Dispatch.id).label('total_count'),
         func.sum(
-            Dispatch.return_mileage - Dispatch.departure_mileage
-        ).filter(Dispatch.status == 'completed').label('total_mileage')
+            case([(Dispatch.status == 'completed', Dispatch.return_mileage - Dispatch.departure_mileage)], else_=0)
+        ).label('total_mileage')
     ).filter(
         func.strftime('%Y', Dispatch.dispatch_time) == str(year)
     )
@@ -417,8 +417,8 @@ def statistics():
         Vehicle.model,
         func.count(Dispatch.id).label('dispatch_count'),
         func.sum(
-            Dispatch.return_mileage - Dispatch.departure_mileage
-        ).filter(Dispatch.status == 'completed').label('total_mileage')
+            case([(Dispatch.status == 'completed', Dispatch.return_mileage - Dispatch.departure_mileage)], else_=0)
+        ).label('total_mileage')
     ).outerjoin(Dispatch).filter(
         func.strftime('%Y', Dispatch.dispatch_time) == str(year)
     ).group_by(Vehicle.id).all()
