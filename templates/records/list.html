@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}行驶记录 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-journal-text"></i> 行驶记录
+        </h4>
+        {% if current_user.is_dispatcher() %}
+        <a href="{{ url_for('records.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> 添加记录
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">车辆</label>
+            <select class="form-select" name="vehicle_id">
+                <option value="">全部车辆</option>
+                {% for vehicle in vehicles %}
+                <option value="{{ vehicle.id }}" {% if vehicle_filter == vehicle.id %}selected{% endif %}>
+                    {{ vehicle.plate_number }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">开始日期</label>
+            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">结束日期</label>
+            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> 查询
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>记录编号</th>
+                        <th>车牌号</th>
+                        <th>驾驶员</th>
+                        <th>目的地</th>
+                        <th>出发时间</th>
+                        <th>行驶里程</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td class="fw-medium">{{ record.record_number }}</td>
+                        <td>{{ record.vehicle.plate_number }}</td>
+                        <td>{{ record.driver_name or '-' }}</td>
+                        <td>{{ record.destination or '-' }}</td>
+                        <td>{{ record.departure_time.strftime('%Y-%m-%d %H:%M') if record.departure_time else '-' }}</td>
+                        <td class="fw-medium text-primary">{{ "%.1f"|format(record.mileage) }} 公里</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('records.detail', record_id=record.id) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> 详情
+                                </a>
+                                {% if current_user.is_dispatcher() %}
+                                <a href="{{ url_for('records.edit', record_id=record.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> 编辑
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-5 mb-0">暂无行驶记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

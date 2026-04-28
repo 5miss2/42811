@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-fuel-pump"></i> {{ title }}
+        </h4>
+        <a href="{{ url_for('fuel.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="vehicle_id" class="form-label">选择车辆 <span class="text-danger">*</span></label>
+                            <select class="form-select" id="vehicle_id" name="vehicle_id" required>
+                                <option value="">请选择车辆</option>
+                                {% for vehicle in vehicles %}
+                                <option value="{{ vehicle.id }}" {% if record and record.vehicle_id == vehicle.id %}selected{% endif %}>
+                                    {{ vehicle.plate_number }} - {{ vehicle.brand or '' }} {{ vehicle.model or '' }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="fuel_date" class="form-label">加油日期 <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="fuel_date" name="fuel_date" 
+                                   value="{{ record.fuel_date.strftime('%Y-%m-%d') if record and record.fuel_date else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="fuel_type" class="form-label">燃油类型</label>
+                            <select class="form-select" id="fuel_type" name="fuel_type">
+                                <option value="">请选择</option>
+                                <option value="汽油" {% if record and record.fuel_type == '汽油' %}selected{% endif %}>汽油</option>
+                                <option value="柴油" {% if record and record.fuel_type == '柴油' %}selected{% endif %}>柴油</option>
+                                <option value="纯电" {% if record and record.fuel_type == '纯电' %}selected{% endif %}>纯电</option>
+                                <option value="混动" {% if record and record.fuel_type == '混动' %}selected{% endif %}>混动</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="quantity" class="form-label">加油量 (升) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" class="form-control" id="quantity" name="quantity" 
+                                   value="{{ record.quantity if record else '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="unit_price" class="form-label">单价 (元/升) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" class="form-control" id="unit_price" name="unit_price" 
+                                   value="{{ record.unit_price if record else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="odometer" class="form-label">当前里程 (公里)</label>
+                            <input type="number" step="0.1" class="form-control" id="odometer" name="odometer" 
+                                   value="{{ record.odometer if record else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="fuel_station" class="form-label">加油站</label>
+                            <input type="text" class="form-control" id="fuel_station" name="fuel_station" 
+                                   value="{{ record.fuel_station if record else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="operator" class="form-label">操作员</label>
+                            <input type="text" class="form-control" id="operator" name="operator" 
+                                   value="{{ record.operator if record else current_user.real_name }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="remark" class="form-label">备注</label>
+                        <textarea class="form-control" id="remark" name="remark" rows="3">{{ record.remark if record else '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('fuel.list') }}" class="btn btn-secondary me-2">
+                            <i class="bi bi-x-lg"></i> 取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> 保存
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

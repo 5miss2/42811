@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-people"></i> 用户管理
+        </h4>
+        <a href="{{ url_for('auth.user_create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> 添加用户
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if users %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>用户名</th>
+                        <th>真实姓名</th>
+                        <th>角色</th>
+                        <th>部门</th>
+                        <th>电话</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.real_name }}</td>
+                        <td>
+                            {% if user.role == 'admin' %}
+                            <span class="badge bg-danger">管理员</span>
+                            {% elif user.role == 'dispatcher' %}
+                            <span class="badge bg-primary">调度员</span>
+                            {% else %}
+                            <span class="badge bg-secondary">普通用户</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.department or '-' }}</td>
+                        <td>{{ user.phone or '-' }}</td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge-status badge-available">正常</span>
+                            {% else %}
+                            <span class="badge-status badge-rejected">已禁用</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '-' }}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('auth.user_edit', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> 编辑
+                                </a>
+                                {% if user.id != current_user.id %}
+                                <a href="{{ url_for('auth.user_toggle_active', user_id=user.id) }}" class="btn btn-sm btn-outline-{{ 'danger' if user.is_active else 'success' }}" onclick="return confirm('确定要{{ "禁用" if user.is_active else "启用" }}此用户吗？')">
+                                    {% if user.is_active %}
+                                    <i class="bi bi-ban"></i> 禁用
+                                    {% else %}
+                                    <i class="bi bi-check-circle"></i> 启用
+                                    {% endif %}
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-5 mb-0">暂无用户数据</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

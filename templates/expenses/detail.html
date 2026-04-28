@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}{{ record.record_number }} - 费用详情{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-cash-stack"></i> 费用详情
+        </h4>
+        <div>
+            <a href="{{ url_for('expenses.list') }}" class="btn btn-secondary me-2">
+                <i class="bi bi-arrow-left"></i> 返回列表
+            </a>
+            {% if current_user.is_admin() %}
+            <a href="{{ url_for('expenses.edit', record_id=record.id) }}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> 编辑
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 费用信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">记录编号</p>
+                        <p class="fw-medium mb-0">{{ record.record_number }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">车牌号</p>
+                        <p class="fw-medium mb-0">{{ record.vehicle.plate_number if record.vehicle else '-' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">操作员</p>
+                        <p class="fw-medium mb-0">{{ record.operator.real_name if record.operator else '-' }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">费用类型</p>
+                        <p class="fw-medium mb-0">{{ record.expense_type }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">费用日期</p>
+                        <p class="fw-medium mb-0">{{ record.expense_date.strftime('%Y-%m-%d') if record.expense_date else '-' }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">金额</p>
+                        <p class="fw-medium mb-0 text-primary">¥ {{ "%.2f"|format(record.amount) }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">支付方式</p>
+                        <p class="fw-medium mb-0">{{ record.payment_method or '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">发票号</p>
+                        <p class="fw-medium mb-0">{{ record.invoice_number or '-' }}</p>
+                    </div>
+                </div>
+                
+                {% if record.description %}
+                <div class="mb-3">
+                    <p class="text-muted mb-1">费用描述</p>
+                    <p class="fw-medium mb-0">{{ record.description }}</p>
+                </div>
+                {% endif %}
+                
+                {% if record.remark %}
+                <div>
+                    <p class="text-muted mb-1">备注</p>
+                    <p class="fw-medium mb-0">{{ record.remark }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        {% if record.vehicle %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-car-front"></i> 车辆信息
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="bi bi-car-front-fill" style="font-size: 4rem; color: #6c757d;"></i>
+                    <h5 class="mt-2">{{ record.vehicle.plate_number }}</h5>
+                    <p class="text-muted mb-0">{{ record.vehicle.brand or '' }} {{ record.vehicle.model or '' }}</p>
+                </div>
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td class="text-muted">车辆类型</td>
+                        <td>{{ record.vehicle.vehicle_type }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">当前里程</td>
+                        <td>{{ "%.1f"|format(record.vehicle.current_mileage) }} 公里</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">当前状态</td>
+                        <td>
+                            {% if record.vehicle.status == 'available' %}
+                            <span class="badge-status badge-available">可用</span>
+                            {% elif record.vehicle.status == 'in_use' %}
+                            <span class="badge-status badge-in-use">使用中</span>
+                            {% elif record.vehicle.status == 'maintenance' %}
+                            <span class="badge-status badge-maintenance">维修中</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
