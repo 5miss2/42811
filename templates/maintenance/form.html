@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-tools"></i> {{ title }}
+        </h4>
+        <a href="{{ url_for('maintenance.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="vehicle_id" class="form-label">选择车辆 <span class="text-danger">*</span></label>
+                            <select class="form-select" id="vehicle_id" name="vehicle_id" required>
+                                <option value="">请选择车辆</option>
+                                {% for vehicle in vehicles %}
+                                <option value="{{ vehicle.id }}" {% if record and record.vehicle_id == vehicle.id %}selected{% endif %}>
+                                    {{ vehicle.plate_number }} - {{ vehicle.brand or '' }} {{ vehicle.model or '' }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="maintenance_type" class="form-label">维修类型 <span class="text-danger">*</span></label>
+                            <select class="form-select" id="maintenance_type" name="maintenance_type" required>
+                                <option value="">请选择类型</option>
+                                <option value="常规保养" {% if record and record.maintenance_type == '常规保养' %}selected{% endif %}>常规保养</option>
+                                <option value="小修" {% if record and record.maintenance_type == '小修' %}selected{% endif %}>小修</option>
+                                <option value="中修" {% if record and record.maintenance_type == '中修' %}selected{% endif %}>中修</option>
+                                <option value="大修" {% if record and record.maintenance_type == '大修' %}selected{% endif %}>大修</option>
+                                <option value="事故维修" {% if record and record.maintenance_type == '事故维修' %}selected{% endif %}>事故维修</option>
+                                <option value="年检" {% if record and record.maintenance_type == '年检' %}selected{% endif %}>年检</option>
+                                <option value="保险" {% if record and record.maintenance_type == '保险' %}selected{% endif %}>保险</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="maintenance_date" class="form-label">维修日期 <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="maintenance_date" name="maintenance_date" 
+                                   value="{{ record.maintenance_date.strftime('%Y-%m-%d') if record and record.maintenance_date else '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="odometer" class="form-label">当前里程 (公里)</label>
+                            <input type="number" step="0.1" class="form-control" id="odometer" name="odometer" 
+                                   value="{{ record.odometer if record else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="cost" class="form-label">费用 (元)</label>
+                            <input type="number" step="0.01" class="form-control" id="cost" name="cost" 
+                                   value="{{ record.cost if record else 0 }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="service_provider" class="form-label">服务提供商</label>
+                            <input type="text" class="form-control" id="service_provider" name="service_provider" 
+                                   value="{{ record.service_provider if record else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="status" class="form-label">状态</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="pending" {% if record and record.status == 'pending' %}selected{% endif %}>待处理</option>
+                                <option value="in_progress" {% if record and record.status == 'in_progress' %}selected{% endif %}>进行中</option>
+                                <option value="completed" {% if not record or record.status == 'completed' %}selected{% endif %}>已完成</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">维修描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ record.description if record else '' }}</textarea>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="next_maintenance_date" class="form-label">下次保养日期</label>
+                            <input type="date" class="form-control" id="next_maintenance_date" name="next_maintenance_date" 
+                                   value="{{ record.next_maintenance_date.strftime('%Y-%m-%d') if record and record.next_maintenance_date else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="next_maintenance_mileage" class="form-label">下次保养里程 (公里)</label>
+                            <input type="number" step="0.1" class="form-control" id="next_maintenance_mileage" name="next_maintenance_mileage" 
+                                   value="{{ record.next_maintenance_mileage if record else '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="remark" class="form-label">备注</label>
+                        <textarea class="form-control" id="remark" name="remark" rows="3">{{ record.remark if record else '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('maintenance.list') }}" class="btn btn-secondary me-2">
+                            <i class="bi bi-x-lg"></i> 取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> 保存
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

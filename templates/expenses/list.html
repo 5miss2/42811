@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}费用核算 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-cash-stack"></i> 费用核算
+        </h4>
+        <div>
+            {% if current_user.is_dispatcher() %}
+            <a href="{{ url_for('expenses.create') }}" class="btn btn-primary me-2">
+                <i class="bi bi-plus-lg"></i> 添加费用
+            </a>
+            {% endif %}
+            <a href="{{ url_for('expenses.statistics') }}" class="btn btn-outline-primary">
+                <i class="bi bi-bar-chart"></i> 统计报表
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">车辆</label>
+            <select class="form-select" name="vehicle_id">
+                <option value="">全部车辆</option>
+                {% for vehicle in vehicles %}
+                <option value="{{ vehicle.id }}" {% if vehicle_filter == vehicle.id %}selected{% endif %}>
+                    {{ vehicle.plate_number }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">费用类型</label>
+            <select class="form-select" name="expense_type">
+                <option value="">全部类型</option>
+                {% for et in expense_types %}
+                <option value="{{ et }}" {% if expense_type_filter == et %}selected{% endif %}>{{ et }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">开始日期</label>
+            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">结束日期</label>
+            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+        </div>
+    </form>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="stat-card primary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 opacity-75">总费用</p>
+                    <p class="stat-value mb-0">¥ {{ "%.2f"|format(total_amount) }}</p>
+                </div>
+                <i class="bi bi-cash-stack" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 opacity-75">记录条数</p>
+                    <p class="stat-value mb-0">{{ records|length }}</p>
+                </div>
+                <i class="bi bi-journal-text" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if type_summary %}
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-pie-chart"></i> 费用类型统计
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for summary in type_summary %}
+            <div class="col-md-3 mb-3">
+                <div class="border rounded p-3 text-center">
+                    <p class="text-muted mb-1">{{ summary.expense_type }}</p>
+                    <h5 class="text-primary mb-0">¥ {{ "%.2f"|format(summary.total) }}</h5>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>记录编号</th>
+                        <th>车牌号</th>
+                        <th>费用类型</th>
+                        <th>费用日期</th>
+                        <th>金额</th>
+                        <th>支付方式</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td class="fw-medium">{{ record.record_number }}</td>
+                        <td>{{ record.vehicle.plate_number if record.vehicle else '-' }}</td>
+                        <td>{{ record.expense_type }}</td>
+                        <td>{{ record.expense_date.strftime('%Y-%m-%d') if record.expense_date else '-' }}</td>
+                        <td class="fw-medium text-primary">¥ {{ "%.2f"|format(record.amount) }}</td>
+                        <td>{{ record.payment_method or '-' }}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('expenses.detail', record_id=record.id) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> 详情
+                                </a>
+                                {% if current_user.is_admin() %}
+                                <a href="{{ url_for('expenses.edit', record_id=record.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> 编辑
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-5 mb-0">暂无费用记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

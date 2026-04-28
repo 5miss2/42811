@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}车辆调度管理系统{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --sidebar-width: 250px;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, var(--primary-color) 0%, #34495e 100%);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header h4 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .sidebar-menu {
+            padding: 10px 0;
+        }
+        
+        .sidebar-menu .menu-item {
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu .menu-item:hover,
+        .sidebar-menu .menu-item.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .sidebar-menu .menu-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-menu .menu-section {
+            padding: 15px 20px 5px;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+        
+        .top-navbar {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-content {
+            padding: 20px;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-radius: 8px;
+        }
+        
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .stat-card.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .stat-card.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table th {
+            font-weight: 600;
+            color: #495057;
+            border-top: none;
+        }
+        
+        .badge-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-available { background-color: #d4edda; color: #155724; }
+        .badge-in-use { background-color: #cce5ff; color: #004085; }
+        .badge-maintenance { background-color: #fff3cd; color: #856404; }
+        .badge-pending { background-color: #fff3cd; color: #856404; }
+        .badge-approved { background-color: #d4edda; color: #155724; }
+        .badge-rejected { background-color: #f8d7da; color: #721c24; }
+        .badge-dispatched { background-color: #cce5ff; color: #004085; }
+        .badge-completed { background-color: #d1ecf1; color: #0c5460; }
+        .badge-cancelled { background-color: #e2e3e5; color: #383d41; }
+        
+        .btn-sm {
+            padding: 2px 8px;
+            font-size: 12px;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .filter-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="bi bi-car-front"></i> 车辆调度系统</h4>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="{{ url_for('main.index') }}" class="menu-item {% if request.endpoint == 'main.index' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> 首页
+            </a>
+            
+            <div class="menu-section">业务管理</div>
+            <a href="{{ url_for('vehicles.list') }}" class="menu-item {% if 'vehicles' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-car-front-fill"></i> 车辆档案
+            </a>
+            <a href="{{ url_for('applications.list') }}" class="menu-item {% if 'applications' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-file-earmark-text"></i> 用车申请
+            </a>
+            <a href="{{ url_for('dispatches.list') }}" class="menu-item {% if 'dispatches' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-clipboard-check"></i> 调度派车
+            </a>
+            <a href="{{ url_for('records.list') }}" class="menu-item {% if 'records' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-journal-text"></i> 行驶记录
+            </a>
+            
+            <div class="menu-section">统计管理</div>
+            <a href="{{ url_for('fuel.list') }}" class="menu-item {% if 'fuel' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-fuel-pump"></i> 油耗统计
+            </a>
+            <a href="{{ url_for('maintenance.list') }}" class="menu-item {% if 'maintenance' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-tools"></i> 维修保养
+            </a>
+            <a href="{{ url_for('expenses.list') }}" class="menu-item {% if 'expenses' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-cash-stack"></i> 费用核算
+            </a>
+            
+            {% if current_user.is_admin() %}
+            <div class="menu-section">系统管理</div>
+            <a href="{{ url_for('auth.users') }}" class="menu-item {% if 'auth.users' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-people"></i> 用户管理
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="top-navbar">
+            <div>
+                <span class="text-muted">欢迎使用车辆调度管理系统</span>
+            </div>
+            <div class="dropdown">
+                <a href="#" class="dropdown-toggle text-dark text-decoration-none" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle"></i> {{ current_user.real_name }}
+                    <span class="badge bg-secondary ms-2">{{ current_user.role | title }}</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">
+                        <i class="bi bi-person"></i> 个人中心
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="page-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    {% else %}
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="row justify-content-center mt-4">
+                    <div class="col-md-6">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block auth_content %}{% endblock %}
+    </div>
+    {% endif %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

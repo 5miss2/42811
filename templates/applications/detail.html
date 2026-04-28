@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}{{ application.application_number }} - 申请详情{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-file-earmark-text"></i> 申请详情
+        </h4>
+        <div>
+            <a href="{{ url_for('applications.list') }}" class="btn btn-secondary me-2">
+                <i class="bi bi-arrow-left"></i> 返回列表
+            </a>
+            {% if application.status in ['pending', 'rejected'] and (application.applicant_id == current_user.id or current_user.is_dispatcher()) %}
+            <a href="{{ url_for('applications.edit', application_id=application.id) }}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> 编辑
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-info-circle"></i> 申请信息</span>
+                <span class="badge-status badge-{{ application.status }}">
+                    {% if application.status == 'pending' %}待审批
+                    {% elif application.status == 'approved' %}已批准
+                    {% elif application.status == 'rejected' %}已驳回
+                    {% elif application.status == 'dispatched' %}已派车
+                    {% elif application.status == 'completed' %}已完成
+                    {% elif application.status == 'cancelled' %}已取消
+                    {% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">申请单号</p>
+                        <p class="fw-medium mb-0">{{ application.application_number }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">申请人</p>
+                        <p class="fw-medium mb-0">{{ application.applicant.real_name }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">申请时间</p>
+                        <p class="fw-medium mb-0">{{ application.created_at.strftime('%Y-%m-%d %H:%M') if application.created_at else '-' }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">用车事由</p>
+                        <p class="fw-medium mb-0">{{ application.purpose }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">目的地</p>
+                        <p class="fw-medium mb-0">{{ application.destination }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">出发地</p>
+                        <p class="fw-medium mb-0">{{ application.departure_place or '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">乘车人数</p>
+                        <p class="fw-medium mb-0">{{ application.passenger_count }} 人</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">出发时间</p>
+                        <p class="fw-medium mb-0">{{ application.departure_time.strftime('%Y-%m-%d %H:%M') if application.departure_time else '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">返回时间</p>
+                        <p class="fw-medium mb-0">{{ application.return_time.strftime('%Y-%m-%d %H:%M') if application.return_time else '-' }}</p>
+                    </div>
+                </div>
+                
+                {% if application.passengers %}
+                <div class="mb-3">
+                    <p class="text-muted mb-1">乘车人员</p>
+                    <p class="fw-medium mb-0">{{ application.passengers }}</p>
+                </div>
+                {% endif %}
+                
+                {% if application.remark %}
+                <div>
+                    <p class="text-muted mb-1">备注</p>
+                    <p class="fw-medium mb-0">{{ application.remark }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if application.dispatches %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clipboard-check"></i> 派车记录
+            </div>
+            <div class="card-body">
+                {% for dispatch in application.dispatches %}
+                <div class="border rounded p-3 mb-3">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <p class="text-muted mb-1">派车单号</p>
+                            <p class="fw-medium mb-0">{{ dispatch.dispatch_number }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="text-muted mb-1">车牌号</p>
+                            <p class="fw-medium mb-0">{{ dispatch.vehicle.plate_number }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="text-muted mb-1">驾驶员</p>
+                            <p class="fw-medium mb-0">{{ dispatch.driver_name or '-' }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="text-muted mb-1">状态</p>
+                            <span class="badge-status badge-{{ dispatch.status }}">
+                                {% if dispatch.status == 'dispatched' %}已派车
+                                {% elif dispatch.status == 'in_progress' %}进行中
+                                {% elif dispatch.status == 'completed' %}已完成
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning"></i> 操作
+            </div>
+            <div class="card-body">
+                {% if application.status == 'pending' %}
+                    {% if current_user.is_dispatcher() %}
+                    <a href="{{ url_for('applications.approve', application_id=application.id) }}" class="btn btn-success w-100 mb-2">
+                        <i class="bi bi-check-circle"></i> 批准申请
+                    </a>
+                    <a href="{{ url_for('applications.reject', application_id=application.id) }}" class="btn btn-danger w-100 mb-2">
+                        <i class="bi bi-x-circle"></i> 驳回申请
+                    </a>
+                    {% endif %}
+                    {% if application.applicant_id == current_user.id %}
+                    <a href="{{ url_for('applications.cancel', application_id=application.id) }}" class="btn btn-secondary w-100" onclick="return confirm('确定要取消此申请吗？')">
+                        <i class="bi bi-ban"></i> 取消申请
+                    </a>
+                    {% endif %}
+                {% elif application.status == 'approved' and current_user.is_dispatcher() %}
+                <a href="{{ url_for('dispatches.create', application_id=application.id) }}" class="btn btn-primary w-100">
+                    <i class="bi bi-truck"></i> 调度派车
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
