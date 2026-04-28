@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-file-earmark-text"></i> {{ title }}
+        </h4>
+        <a href="{{ url_for('applications.list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="purpose" class="form-label">用车事由 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="purpose" name="purpose" 
+                                   value="{{ application.purpose if application else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="departure_place" class="form-label">出发地</label>
+                            <input type="text" class="form-control" id="departure_place" name="departure_place" 
+                                   value="{{ application.departure_place if application else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="destination" class="form-label">目的地 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="destination" name="destination" 
+                                   value="{{ application.destination if application else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="departure_time" class="form-label">出发时间 <span class="text-danger">*</span></label>
+                            <input type="datetime-local" class="form-control" id="departure_time" name="departure_time" 
+                                   value="{{ application.departure_time.strftime('%Y-%m-%dT%H:%M') if application and application.departure_time else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="return_time" class="form-label">返回时间 <span class="text-danger">*</span></label>
+                            <input type="datetime-local" class="form-control" id="return_time" name="return_time" 
+                                   value="{{ application.return_time.strftime('%Y-%m-%dT%H:%M') if application and application.return_time else '' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="passenger_count" class="form-label">乘车人数</label>
+                            <input type="number" class="form-control" id="passenger_count" name="passenger_count" 
+                                   value="{{ application.passenger_count if application else 1 }}" min="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="passengers" class="form-label">乘车人员</label>
+                            <input type="text" class="form-control" id="passengers" name="passengers" 
+                                   value="{{ application.passengers if application else '' }}" placeholder="多人用逗号分隔">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="remark" class="form-label">备注</label>
+                        <textarea class="form-control" id="remark" name="remark" rows="3">{{ application.remark if application else '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('applications.list') }}" class="btn btn-secondary me-2">
+                            <i class="bi bi-x-lg"></i> 取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> {% if application %}保存修改{% else %}提交申请{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

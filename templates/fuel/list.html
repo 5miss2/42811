@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}油耗统计 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="bi bi-fuel-pump"></i> 油耗统计
+        </h4>
+        <div>
+            {% if current_user.is_dispatcher() %}
+            <a href="{{ url_for('fuel.create') }}" class="btn btn-primary me-2">
+                <i class="bi bi-plus-lg"></i> 添加加油记录
+            </a>
+            {% endif %}
+            <a href="{{ url_for('fuel.statistics') }}" class="btn btn-outline-primary">
+                <i class="bi bi-bar-chart"></i> 统计报表
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">车辆</label>
+            <select class="form-select" name="vehicle_id">
+                <option value="">全部车辆</option>
+                {% for vehicle in vehicles %}
+                <option value="{{ vehicle.id }}" {% if vehicle_filter == vehicle.id %}selected{% endif %}>
+                    {{ vehicle.plate_number }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">开始日期</label>
+            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">结束日期</label>
+            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> 查询
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stat-card info">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 opacity-75">加油总量</p>
+                    <p class="stat-value mb-0">{{ "%.2f"|format(total_quantity) }} L</p>
+                </div>
+                <i class="bi bi-fuel-pump-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card primary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 opacity-75">总金额</p>
+                    <p class="stat-value mb-0">¥ {{ "%.2f"|format(total_amount) }}</p>
+                </div>
+                <i class="bi bi-cash-stack" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 opacity-75">记录条数</p>
+                    <p class="stat-value mb-0">{{ records|length }}</p>
+                </div>
+                <i class="bi bi-journal-text" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>记录编号</th>
+                        <th>车牌号</th>
+                        <th>加油日期</th>
+                        <th>燃油类型</th>
+                        <th>加油量 (L)</th>
+                        <th>单价 (元)</th>
+                        <th>金额 (元)</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td class="fw-medium">{{ record.record_number }}</td>
+                        <td>{{ record.vehicle.plate_number }}</td>
+                        <td>{{ record.fuel_date.strftime('%Y-%m-%d') if record.fuel_date else '-' }}</td>
+                        <td>{{ record.fuel_type or '-' }}</td>
+                        <td class="fw-medium text-primary">{{ "%.2f"|format(record.quantity) }}</td>
+                        <td>{{ "%.2f"|format(record.unit_price) }}</td>
+                        <td class="fw-medium text-success">¥ {{ "%.2f"|format(record.total_amount) }}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('fuel.detail', record_id=record.id) }}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> 详情
+                                </a>
+                                {% if current_user.is_dispatcher() %}
+                                <a href="{{ url_for('fuel.edit', record_id=record.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> 编辑
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-5 mb-0">暂无加油记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

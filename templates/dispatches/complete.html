@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}完成派车 - 车辆调度管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-check-circle"></i> 完成派车任务
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>派车单号：</strong>{{ dispatch.dispatch_number }}</p>
+                            <p class="mb-1"><strong>车牌号：</strong>{{ dispatch.vehicle.plate_number }}</p>
+                            <p class="mb-0"><strong>驾驶员：</strong>{{ dispatch.driver_name or '-' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>出发里程：</strong>{{ "%.1f"|format(dispatch.departure_mileage) }} 公里</p>
+                            <p class="mb-1"><strong>派车时间：</strong>{{ dispatch.dispatch_time.strftime('%Y-%m-%d %H:%M') if dispatch.dispatch_time else '-' }}</p>
+                            <p class="mb-0"><strong>开始时间：</strong>{{ dispatch.start_time.strftime('%Y-%m-%d %H:%M') if dispatch.start_time else '-' }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="return_mileage" class="form-label">返回里程 (公里) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.1" class="form-control" id="return_mileage" name="return_mileage" 
+                                   min="{{ dispatch.departure_mileage }}" required>
+                            <small class="text-muted">必须大于出发里程 ({{ "%.1f"|format(dispatch.departure_mileage) }} 公里)</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="end_time" class="form-label">结束时间</label>
+                            <input type="datetime-local" class="form-control" id="end_time" name="end_time">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="remark" class="form-label">备注</label>
+                        <textarea class="form-control" id="remark" name="remark" rows="3" placeholder="请填写任务完成情况..."></textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('dispatches.detail', dispatch_id=dispatch.id) }}" class="btn btn-secondary me-2">
+                            <i class="bi bi-x-lg"></i> 取消
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg"></i> 确认完成
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
