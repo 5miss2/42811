@@ -217,8 +217,14 @@
             <a href="{{ url_for('applications.list') }}" class="menu-item {% if 'applications' in request.endpoint %}active{% endif %}">
                 <i class="bi bi-file-earmark-text"></i> 用车申请
             </a>
-            <a href="{{ url_for('dispatches.list') }}" class="menu-item {% if 'dispatches' in request.endpoint %}active{% endif %}">
-                <i class="bi bi-clipboard-check"></i> 调度派车
+            <a href="{{ url_for('dispatches.pending') }}" class="menu-item {% if request.endpoint == 'dispatches.pending' %}active{% endif %}">
+                <i class="bi bi-hourglass-split"></i> 待派车申请
+            </a>
+            <a href="{{ url_for('dispatches.list') }}" class="menu-item {% if request.endpoint == 'dispatches.list' or request.endpoint == 'dispatches.detail' %}active{% endif %}">
+                <i class="bi bi-clipboard-check"></i> 派车记录
+            </a>
+            <a href="{{ url_for('dispatches.statistics') }}" class="menu-item {% if request.endpoint == 'dispatches.statistics' %}active{% endif %}">
+                <i class="bi bi-bar-chart-line"></i> 调度统计
             </a>
             <a href="{{ url_for('records.list') }}" class="menu-item {% if 'records' in request.endpoint %}active{% endif %}">
                 <i class="bi bi-journal-text"></i> 行驶记录

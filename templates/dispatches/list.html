@@ -1,32 +1,107 @@
 {% extends "base.html" %}
 
-{% block title %}调度派车 - 车辆调度管理系统{% endblock %}
+{% block title %}派车记录 - 车辆调度管理系统{% endblock %}
 
 {% block content %}
 <div class="row mb-4">
-    <div class="col-12">
+    <div class="col-12 d-flex justify-content-between align-items-center">
         <h4 class="mb-0">
-            <i class="bi bi-clipboard-check"></i> 调度派车
+            <i class="bi bi-clipboard-check"></i> 派车记录
         </h4>
+        <div>
+            <a href="{{ url_for('dispatches.pending') }}" class="btn btn-outline-warning me-2">
+                <i class="bi bi-hourglass-split"></i> 待派车申请
+            </a>
+            <a href="{{ url_for('dispatches.statistics') }}" class="btn btn-outline-primary">
+                <i class="bi bi-bar-chart-line"></i> 统计报表
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card primary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 opacity-75">总派车数</p>
+                    <p class="stat-value mb-0">{{ total_count }}</p>
+                </div>
+                <i class="bi bi-file-earmark-text" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card warning">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 opacity-75">已派车</p>
+                    <p class="stat-value mb-0">{{ dispatched_count }}</p>
+                </div>
+                <i class="bi bi-clock" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card info">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 opacity-75">进行中</p>
+                    <p class="stat-value mb-0">{{ in_progress_count }}</p>
+                </div>
+                <i class="bi bi-play-circle" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 opacity-75">已完成</p>
+                    <p class="stat-value mb-0">{{ completed_count }}</p>
+                </div>
+                <i class="bi bi-check-circle" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+        </div>
     </div>
 </div>
 
 <div class="filter-card">
     <form method="GET" class="row g-3">
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label class="form-label">派车状态</label>
             <select class="form-select" name="status">
                 <option value="">全部</option>
                 <option value="dispatched" {% if status_filter == 'dispatched' %}selected{% endif %}>已派车</option>
                 <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>进行中</option>
                 <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>已完成</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>已取消</option>
             </select>
         </div>
-        <div class="col-md-6">
-            <label class="form-label">搜索</label>
-            <input type="text" class="form-control" name="search" placeholder="派车单号、驾驶员" value="{{ search }}">
+        <div class="col-md-2">
+            <label class="form-label">车辆</label>
+            <select class="form-select" name="vehicle_id">
+                <option value="">全部车辆</option>
+                {% for vehicle in vehicles %}
+                <option value="{{ vehicle.id }}" {% if vehicle_filter == vehicle.id %}selected{% endif %}>
+                    {{ vehicle.plate_number }}
+                </option>
+                {% endfor %}
+            </select>
         </div>
-        <div class="col-md-3 d-flex align-items-end">
+        <div class="col-md-2">
+            <label class="form-label">驾驶员</label>
+            <input type="text" class="form-control" name="driver_name" placeholder="驾驶员姓名" value="{{ driver_filter }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">开始日期</label>
+            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">结束日期</label>
+            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
             <button type="submit" class="btn btn-primary w-100">
                 <i class="bi bi-search"></i> 查询
             </button>
@@ -46,6 +121,8 @@
                         <th>车牌号</th>
                         <th>驾驶员</th>
                         <th>出发里程</th>
+                        <th>返回里程</th>
+                        <th>行驶里程</th>
                         <th>派车时间</th>
                         <th>状态</th>
                         <th>操作</th>
@@ -59,12 +136,21 @@
                         <td>{{ dispatch.vehicle.plate_number }}</td>
                         <td>{{ dispatch.driver_name or '-' }}</td>
                         <td>{{ "%.1f"|format(dispatch.departure_mileage) }} 公里</td>
+                        <td>{{ "%.1f"|format(dispatch.return_mileage) if dispatch.return_mileage else '-' }} 公里</td>
+                        <td>
+                            {% if dispatch.return_mileage and dispatch.departure_mileage %}
+                            <span class="fw-medium text-primary">{{ "%.1f"|format(dispatch.return_mileage - dispatch.departure_mileage) }} 公里</span>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
                         <td>{{ dispatch.dispatch_time.strftime('%Y-%m-%d %H:%M') if dispatch.dispatch_time else '-' }}</td>
                         <td>
                             <span class="badge-status badge-{{ dispatch.status }}">
                                 {% if dispatch.status == 'dispatched' %}已派车
                                 {% elif dispatch.status == 'in_progress' %}进行中
                                 {% elif dispatch.status == 'completed' %}已完成
+                                {% elif dispatch.status == 'cancelled' %}已取消
                                 {% endif %}
                             </span>
                         </td>
@@ -74,8 +160,14 @@
                                     <i class="bi bi-eye"></i> 详情
                                 </a>
                                 {% if dispatch.status == 'dispatched' %}
+                                <a href="{{ url_for('dispatches.edit', dispatch_id=dispatch.id) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i> 编辑
+                                </a>
                                 <a href="{{ url_for('dispatches.start', dispatch_id=dispatch.id) }}" class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-play"></i> 开始
+                                </a>
+                                <a href="{{ url_for('dispatches.cancel', dispatch_id=dispatch.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定要取消此调度吗？')">
+                                    <i class="bi bi-x"></i> 取消
                                 </a>
                                 {% elif dispatch.status == 'in_progress' %}
                                 <a href="{{ url_for('dispatches.complete', dispatch_id=dispatch.id) }}" class="btn btn-sm btn-outline-success">
